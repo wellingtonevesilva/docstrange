@@ -1,0 +1,4 @@
+https://www.reddit.com/r/LocalLLaMA/comments/1mepr38/docstrange_open_source_document_data_extractor/?tl=pt-br
+
+https://pypi.org/project/docstrange/
+https://github.com/NanoNets/docstrange

@@ -1,0 +1,62 @@
+version: '3.8'
+
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: docstrange_backend
+    ports:
+      - "8000:8000"
+    environment:
+      - CHROMA_DB_URL=http://chromadb:8000
+      # Add other environment variables as needed
+      # - OPENAI_API_KEY=${OPENAI_API_KEY} 
+    volumes:
+      - ./backend:/app # For development hot-reloading
+    depends_on:
+      - chromadb
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [ gpu ]
+    networks:
+      - docstrange-net
+    command: uvicorn main:app --host 0.0.0.0 --port 8000 --reload
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: docstrange_frontend
+    ports:
+      - "3000:3000"
+    environment:
+      - NEXT_PUBLIC_API_URL=http://localhost:8000 # Client-side access
+      # If using server-side rendering fetch, use internal address: http://backend:8000
+    depends_on:
+      - backend
+    networks:
+      - docstrange-net
+
+  chromadb:
+    image: chromadb/chroma:latest
+    container_name: docstrange_chroma
+    ports:
+      - "8001:8000" # Map to host 8001 to avoid conflict if backend uses 8000
+    volumes:
+      - chroma_data:/chroma/chroma
+    environment:
+      - IS_PERSISTENT=TRUE
+    networks:
+      - docstrange-net
+
+networks:
+  docstrange-net:
+    driver: bridge
+
+volumes:
+  chroma_data:
