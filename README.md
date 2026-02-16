@@ -111,4 +111,4 @@ Projeto em desenvolvimento ativo! Sinta-se à vontade para abrir Issues ou Pull 
 
 ---
 
-**Desenvolvido com 💜 por Wellington Neves**
+**Desenvolvido por Wellington Neves**
